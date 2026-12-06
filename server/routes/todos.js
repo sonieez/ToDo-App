@@ -28,4 +28,48 @@ router.post('/', async (req, res) => {
   }
 })
 
+router.put('/:id', async (req, res) => {
+  try{
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({message: "Invalid id"})
+      return;
+    }
+    const { text, isDone } = req.body;
+    const data = {};
+    if (text !== undefined) {
+      if (typeof text !== "string" || text.trim() === "" || text.trim().length > 200 ) {
+        res.status(400).json({message: "Invalid text"})
+        return;
+      } 
+      data.text = text.trim();
+    }  
+    if (isDone !== undefined) {
+      if (typeof isDone !== "boolean") {
+        res.status(400).json({message: "Invalid isDone"})
+        return;
+      }
+      data.isDone = isDone;
+    }
+
+    if (Object.keys(data).length === 0) {
+      res.status(400).json({message: "Nothing to update"})
+      return;
+    }
+
+    const todo = await prisma.todo.findUnique({ where: { id } });
+    if (!todo) {
+      res.status(404).json({message: "Todo not found"})
+      return;
+    }
+
+    const updated = await prisma.todo.update({ where: { id }, data });
+    res.json(updated);
+
+  } catch(err) {
+    console.error(err);
+    res.status(500).json({message: "Failed to update a todo"})
+  }
+})
+
 export default router
