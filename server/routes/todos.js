@@ -72,4 +72,25 @@ router.put('/:id', async (req, res) => {
   }
 })
 
+router.delete('/:id', async (req, res) => {
+  try{
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      res.status(400).json({message: "Invalid id"})
+      return;
+    }
+    const todo = await prisma.todo.findUnique({where: {id}});
+    if (!todo) {
+      res.status(404).json({message: "Todo not found"})
+      return;
+    }
+    await prisma.todo.delete({where: {id}});
+    res.status(204).send()
+
+  } catch(err) {
+    console.error(err);
+    res.status(500).json({message: "Failed to delete a todo"})
+  }
+})
+
 export default router
